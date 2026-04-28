@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  name: MyString
+  email: MyString
+  course: one
+  enrolled_at: 2026-04-28 19:03:28
+  last_active_at: 2026-04-28 19:03:28
+  progress_percentage: 1.5
+  status: 1
+
+two:
+  name: MyString
+  email: MyString
+  course: two
+  enrolled_at: 2026-04-28 19:03:28
+  last_active_at: 2026-04-28 19:03:28
+  progress_percentage: 1.5
+  status: 1

@@ -1,0 +1,19 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  student: one
+  internal_summary: MyText
+  risk_reasoning: MyText
+  recommended_action: MyText
+  suggested_message: MyText
+  generated_at: 2026-04-28 19:03:45
+  stale: false
+
+two:
+  student: two
+  internal_summary: MyText
+  risk_reasoning: MyText
+  recommended_action: MyText
+  suggested_message: MyText
+  generated_at: 2026-04-28 19:03:45
+  stale: false

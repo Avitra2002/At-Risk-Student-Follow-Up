@@ -1,0 +1,85 @@
+<div class="min-h-screen bg-gray-50">
+  <!-- Header -->
+  <div class="bg-white border-b border-gray-200 px-8 py-6">
+    <h1 class="text-2xl font-bold text-gray-900">At-Risk Student Dashboard</h1>
+    <p class="text-sm text-gray-500 mt-1"><%= @students.count %> students need attention</p>
+  </div>
+
+  <!-- Filters -->
+  <div class="px-8 py-4 bg-white border-b border-gray-100">
+    <%= form_with url: root_path, method: :get, data: { turbo: false } do |f| %>
+      <div class="flex items-center gap-4">
+        <%= f.select :risk_level,
+              [["All Risk Levels", ""], ["High Risk", "High Risk"], ["At Risk", "At Risk"], ["Watch", "Watch"], ["Healthy", "Healthy"]],
+              { selected: params[:risk_level] },
+              class: "border border-gray-200 rounded-lg px-3 py-2 text-sm" %>
+        <%= f.select :course_id,
+              [["All Courses", ""]] + @courses.map { |c| [c.name, c.id] },
+              { selected: params[:course_id] },
+              class: "border border-gray-200 rounded-lg px-3 py-2 text-sm" %>
+        <%= f.submit "Filter", class: "bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 cursor-pointer" %>
+        <% if params[:risk_level].present? || params[:course_id].present? %>
+          <%= link_to "Clear", root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+
+  <!-- Table -->
+  <div class="px-8 py-6">
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+      <table class="w-full text-sm">
+        <thead class="bg-gray-50 border-b border-gray-200">
+          <tr>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Student</th>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Course</th>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Last Active</th>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Progress</th>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Risk Level</th>
+            <th class="text-left px-6 py-4 font-semibold text-gray-600">Pattern</th>
+            <th class="px-6 py-4"></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-gray-100">
+          <% @students.each do |student| %>
+            <tr class="hover:bg-gray-50 transition-colors">
+              <td class="px-6 py-4">
+                <div class="font-medium text-gray-900">
+                  <%= student.name %>
+                  <% if student.overdue? %>
+                    <span class="ml-2 px-1.5 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-600">Overdue</span>
+                  <% end %>
+                </div>
+                <div class="text-gray-400 text-xs"><%= student.email %></div>
+              </td>
+              <td class="px-6 py-4 text-gray-600"><%= student.course.name %></td>
+              <td class="px-6 py-4 text-gray-600"><%= time_ago_in_words(student.last_active_at) %> ago</td>
+              <td class="px-6 py-4 w-40">
+                <div class="flex items-center gap-2">
+                  <div class="flex-1 bg-gray-200 rounded-full h-2">
+                    <div class="h-2 rounded-full <%= progress_bar_color(student.progress_percentage) %>"
+                         style="width: <%= student.progress_percentage %>%"></div>
+                  </div>
+                  <span class="text-xs text-gray-500 w-8"><%= student.progress_percentage.to_i %>%</span>
+                </div>
+              </td>
+              <td class="px-6 py-4">
+                <span class="px-2 py-1 rounded-full text-xs font-semibold <%= risk_badge_class(student.risk_level) %>">
+                  <%= student.risk_level %>
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <span class="px-2 py-0.5 rounded text-xs font-medium bg-purple-50 text-purple-700">
+                  <%= student.behaviour_pattern %>
+                </span>
+              </td>
+              <td class="px-6 py-4">
+                <%= link_to "View Details", student_path(student), class: "text-blue-600 hover:text-blue-800 font-medium text-sm" %>
+              </td>
+            </tr>
+          <% end %>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

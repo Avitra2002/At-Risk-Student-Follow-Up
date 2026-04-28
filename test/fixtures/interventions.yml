@@ -1,0 +1,15 @@
+# Read about fixtures at https://api.rubyonrails.org/classes/ActiveRecord/FixtureSet.html
+
+one:
+  student: one
+  action_type: 1
+  notes: MyText
+  ai_message_used: MyText
+  outcome: 1
+
+two:
+  student: two
+  action_type: 1
+  notes: MyText
+  ai_message_used: MyText
+  outcome: 1
