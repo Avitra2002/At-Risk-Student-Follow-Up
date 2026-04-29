@@ -1,5 +1,7 @@
 require 'csv'
 
+seed_data_dir = Rails.root.join("db/seed_data")
+
 puts "Clearing existing data..."
 AiInsight.destroy_all
 Intervention.destroy_all
@@ -9,10 +11,9 @@ Lesson.destroy_all
 Course.destroy_all
 
 # Reset sequences so IDs start from 1 and match the CSV foreign keys
-ActiveRecord::Base.connection.execute("ALTER SEQUENCE students_id_seq RESTART WITH 1")
-ActiveRecord::Base.connection.execute("ALTER SEQUENCE courses_id_seq RESTART WITH 1")
-ActiveRecord::Base.connection.execute("ALTER SEQUENCE activity_logs_id_seq RESTART WITH 1")
-ActiveRecord::Base.connection.execute("ALTER SEQUENCE lessons_id_seq RESTART WITH 1")
+%w[students courses activity_logs lessons interventions ai_insights].each do |table_name|
+  ActiveRecord::Base.connection.execute("ALTER SEQUENCE #{table_name}_id_seq RESTART WITH 1")
+end
 
 # Courses — seeded in ID order so course_id FKs in students.csv match
 puts "Seeding courses..."
@@ -82,7 +83,7 @@ end
 
 # Students
 puts "Seeding students..."
-CSV.foreach(Rails.root.join("../data/processed/students.csv"), headers: true) do |row|
+CSV.foreach(seed_data_dir.join("students.csv"), headers: true) do |row|
   Student.create!(
     name:                row["name"],
     email:               row["email"],
@@ -98,7 +99,7 @@ end
 puts "Seeding activity logs..."
 type_map = ActivityLog.activity_types
 batch = []
-CSV.foreach(Rails.root.join("../data/processed/activity_logs.csv"), headers: true) do |row|
+CSV.foreach(seed_data_dir.join("activity_logs.csv"), headers: true) do |row|
   batch << {
     student_id:    row["student_id"].to_i,
     activity_type: type_map[row["activity_type"]],
@@ -107,6 +108,14 @@ CSV.foreach(Rails.root.join("../data/processed/activity_logs.csv"), headers: tru
   }
 end
 batch.each_slice(1000) { |chunk| ActivityLog.insert_all(chunk) }
+
+
+puts "Syncing last_active_at from activity logs..."
+ActivityLog.select("student_id, MAX(created_at) as last_activity")
+           .group(:student_id)
+           .each do |row|
+  Student.where(id: row.student_id).update_all(last_active_at: row.last_activity)
+end
 
 # Interventions — hand-crafted to demo the tracking feature
 puts "Seeding interventions..."
@@ -117,12 +126,15 @@ interventions = [
   { action_type: :message_sent,    outcome: :no_change,  notes: "Followed up on low progress at week 4.",               ai_message_used: "Hi, you're making progress but we think a short study plan could help you catch up.", created_at: 7.days.ago  },
   { action_type: :plan_shared,     outcome: :improved,   notes: "Shared a 2-week catch-up plan after missed sessions.", ai_message_used: nil,                                                                               created_at: 5.days.ago  },
   { action_type: :call_scheduled,  outcome: :pending,    notes: "Scheduled a call to discuss course difficulties.",     ai_message_used: nil,                                                                               created_at: 2.days.ago  },
-  { action_type: :escalated,       outcome: :pending,    notes: "Escalated to student success team after no response.", ai_message_used: nil,                                                                               created_at: 1.day.ago   },
+  { action_type: :flagged_for_review, outcome: :pending,  notes: "Flagged for manual review after no response to previous outreach.", ai_message_used: nil,                                                          created_at: 1.day.ago   },
 ]
 
 at_risk.each_with_index do |student, i|
   Intervention.create!(interventions[i].merge(student_id: student.id))
 end
+
+puts "Refreshing cached risk snapshots..."
+Student.find_each(&:refresh_risk_snapshot!)
 
 puts "Done!"
 puts "  Courses:       #{Course.count}"
