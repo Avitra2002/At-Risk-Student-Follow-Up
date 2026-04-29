@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_28_125146) do
+ActiveRecord::Schema[8.1].define(version: 2026_04_28_233000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -65,6 +65,12 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_28_125146) do
   end
 
   create_table "students", force: :cascade do |t|
+    t.string "cached_behaviour_pattern"
+    t.string "cached_recommended_intervention"
+    t.string "cached_risk_level"
+    t.jsonb "cached_risk_reasons", default: [], null: false
+    t.integer "cached_risk_score"
+    t.string "cached_risk_type"
     t.bigint "course_id", null: false
     t.datetime "created_at", null: false
     t.string "email"
@@ -72,6 +78,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_28_125146) do
     t.datetime "last_active_at"
     t.string "name"
     t.float "progress_percentage"
+    t.datetime "risk_evaluated_at"
     t.integer "status"
     t.datetime "updated_at", null: false
     t.index ["course_id"], name: "index_students_on_course_id"
