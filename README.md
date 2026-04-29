@@ -163,22 +163,6 @@ Current tests focus on:
 
 - The current app is built for internal operations use rather than student-facing messaging delivery.
 - "Send & Log" records the approved message and shows a simulated delivery popup, but does not integrate with an external email/SMS provider.
-- If I had more time, I would add background jobs for AI generation, cohort-level analytics, and richer intervention effectiveness reporting.
-
-## Future: Automated Intervention Effectiveness Tracking
-
-Currently, intervention outcomes (Responded / Improved / No Change) are updated manually by the ops team via the Past Actions panel.
-
-A planned improvement is to automate this using a background job:
-
-- When a `message_sent` intervention is logged, schedule an `AutoEvaluateInterventionJob` to run ~7 days later
-- The job checks whether the student's `last_active_at` or `progress_percentage` improved since the intervention date
-- If activity increased → outcome = `responded`
-- If progress moved → outcome = `improved`
-- If no change → outcome = `no_change`
-- Manual updates by the ops team before the 7-day window take precedence
-
-This would make intervention history a reliable signal for identifying which outreach types work — and could feed into future cohort-level effectiveness reporting.
 
 ## Write-Up
 

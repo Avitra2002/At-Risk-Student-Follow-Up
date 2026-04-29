@@ -35,9 +35,7 @@ One deliberate product decision was avoiding premature escalation. New students 
 
 ## How AI Is Used
 
-The AI feature is designed as decision support, not as the decision-maker.
-
-The app first determines the student’s risk type and recommended intervention using explicit rules. Only after that does AI help with:
+The AI feature is designed as decision support, not as the decision-maker. The app first determines the student’s risk type and recommended intervention using explicit rules. Only after that does AI help with:
 
 - a short internal summary of the student’s situation
 - reasoning on why the student is at risk
@@ -63,9 +61,7 @@ A few deliberate trade-offs were made to keep the feature practical and maintain
 ## What I Would Improve With More Time
 
 - make thresholds and intervention rules configurable by admins instead of hard-coded
+- integrate with mailing services/ CMS
+- automate intervention outcome tracking — when a `message_sent` intervention is logged, a background job would run ~7 days later to check whether `last_active_at` or `progress_percentage` improved and set the outcome automatically, with manual updates taking precedence
 - expand the intervention lifecycle into a clearer state machine with richer outcome tracking
 - introduce a hybrid rules-plus-ML approach once enough historical outcome data exists
-
-## Summary
-
-This app turns disengagement signals into a clear prioritisation, explanation, and action flow for internal teams. The focus was on explainable logic, bounded AI assistance, and a clean Rails workflow over unnecessary complexity.

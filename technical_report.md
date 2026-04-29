@@ -516,6 +516,8 @@ The result is a lightweight but coherent system for at-risk student follow-up, w
   - future fix: rebalance demo data and validate scoring against more realistic distributions
 - intervention outcomes do not yet drive a full lifecycle state model
   - future fix: introduce clearer state transitions such as awaiting response, improving, recovered, and escalated
+- outcome tracking is currently manual — ops team updates results via the Past Actions panel
+  - future fix: add an `AutoEvaluateInterventionJob` that runs ~7 days after a `message_sent` intervention is logged, checks whether `last_active_at` or `progress_percentage` improved since the intervention date, and sets the outcome automatically (`responded`, `improved`, or `no_change`); manual updates before the 7-day window take precedence
 
 ## 12. Example Decision Walkthrough
 
