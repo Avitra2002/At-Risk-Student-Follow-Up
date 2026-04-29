@@ -12,15 +12,20 @@ Rails.application.routes.draw do
   # Defines the root path route ("/")
   # root "posts#index"
 
-  root "students#index"
+  root "students#dashboard"
   resources :students, only: [:index, :show] do
     member do
       post :generate_insight
+      post :generate_message
       post :log_intervention
+    end
+    collection do
+      get :dashboard
+      post :refresh_risk_snapshots
     end
   end
 
-  resources :interventions, only: [] do
+  resources :interventions, only: [:index] do
     member do
       patch :update_outcome
     end
