@@ -1,0 +1,12 @@
+Daily At-Risk Student Digest — <%= @refreshed_at.strftime("%b %d, %Y %H:%M") %>
+
+<%= @review_items.count %> High Risk student<%= @review_items.count == 1 ? "" : "s" %> need review:
+
+<% @review_items.each do |item| %>
+- <%= item[:name] %> (<%= item[:course] %>)
+  Risk type: <%= item[:risk_type].to_s.humanize %>
+  Recommended: <%= item[:recommended_intervention].to_s.humanize %>
+  Review: http://localhost:3000/students/<%= item[:student_id] %>
+
+<% end %>
+No email = no new High Risk changes today.

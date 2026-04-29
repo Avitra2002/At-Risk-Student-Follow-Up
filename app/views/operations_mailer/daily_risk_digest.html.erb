@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html>
+  <body style="font-family: sans-serif; color: #111; max-width: 600px; margin: 0 auto; padding: 24px;">
+    <p style="font-size: 12px; color: #999; margin-bottom: 24px;">
+      Daily digest · <%= @refreshed_at.strftime("%A, %b %d %Y · %H:%M") %>
+    </p>
+
+    <h1 style="font-size: 18px; font-weight: 600; margin-bottom: 4px;">High Risk Students Need Review</h1>
+    <p style="font-size: 14px; color: #555; margin-bottom: 24px;">
+      <%= @review_items.count %> student<%= @review_items.count == 1 ? "" : "s" %> flagged as High Risk since the last refresh. Review each case and send outreach if not already contacted.
+    </p>
+
+    <% @review_items.each do |item| %>
+      <div style="border: 1px solid #e5e7eb; border-radius: 8px; padding: 16px; margin-bottom: 12px;">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 6px;">
+          <strong style="font-size: 14px;"><%= item[:name] %></strong>
+          <span style="font-size: 12px; background: #fee2e2; color: #991b1b; padding: 2px 8px; border-radius: 99px; font-weight: 500;">High Risk</span>
+        </div>
+        <p style="font-size: 13px; color: #555; margin: 0 0 4px;">
+          <%= item[:course] %>
+        </p>
+        <p style="font-size: 13px; color: #555; margin: 0 0 12px;">
+          Risk type: <strong><%= item[:risk_type].to_s.humanize %></strong> ·
+          Recommended: <strong><%= item[:recommended_intervention].to_s.humanize %></strong>
+        </p>
+        <%# TODO: replace with real base URL via ENV when deploying %>
+        <a href="http://localhost:3000/students/<%= item[:student_id] %>"
+           style="font-size: 13px; color: #2563eb; text-decoration: none; font-weight: 500;">
+          Review student →
+        </a>
+      </div>
+    <% end %>
+
+    <p style="font-size: 12px; color: #aaa; margin-top: 24px;">
+      This digest is only sent when new High Risk cases are detected. No email means no new High Risk changes today.
+    </p>
+  </body>
+</html>
