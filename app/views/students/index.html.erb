@@ -1,14 +1,66 @@
-<div class="min-h-screen bg-gray-50">
+<div class="p-8">
+  <% listing_path = @dashboard ? root_path : students_path %>
+
   <!-- Header -->
-  <div class="bg-white border-b border-gray-200 px-8 py-6">
-    <h1 class="text-2xl font-bold text-gray-900">At-Risk Student Dashboard</h1>
-    <p class="text-sm text-gray-500 mt-1"><%= @students.count %> students need attention</p>
+  <div class="mb-6">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <% if @dashboard %>
+          <h1 class="text-2xl font-bold text-gray-900">Triage Dashboard</h1>
+          <p class="text-sm text-gray-500 mt-1">Prioritise students who need attention and manage interventions.</p>
+          <p class="text-xs text-gray-400 mt-1">Sorted by priority, with the most urgent students shown first.</p>
+        <% else %>
+          <h1 class="text-2xl font-bold text-gray-900">All Students</h1>
+          <p class="text-sm text-gray-500 mt-1">Directory of all enrolled students across cohorts.</p>
+        <% end %>
+      </div>
+      <% if @dashboard %>
+        <%= button_to "Queue Daily Refresh", refresh_risk_snapshots_students_path, method: :post,
+              class: "bg-white border border-gray-200 text-sm text-gray-700 rounded-lg px-4 py-2 font-medium hover:bg-gray-50 cursor-pointer" %>
+      <% end %>
+    </div>
   </div>
 
+  <!-- Stat cards — dashboard only -->
+  <% if @dashboard %>
+  <div class="grid grid-cols-2 gap-4 mb-6 max-w-xl">
+    <div class="bg-white rounded-xl border border-gray-200 px-5 py-4 flex items-center gap-4">
+      <div class="w-10 h-10 rounded-full bg-red-50 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-red-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500">High Priority Action Needed</p>
+        <p class="text-2xl font-bold text-gray-900"><%= @students.count { |s| s.risk_level == "High Risk" } %></p>
+      </div>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 px-5 py-4 flex items-center gap-4">
+      <div class="w-10 h-10 rounded-full bg-orange-50 flex items-center justify-center flex-shrink-0">
+        <svg class="w-5 h-5 text-orange-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 17h8m0 0V9m0 8l-8-8-4 4-6-6"/>
+        </svg>
+      </div>
+      <div>
+        <p class="text-xs text-gray-500">Falling Behind</p>
+        <p class="text-2xl font-bold text-gray-900"><%= @students.count { |s| (s.expected_progress - s.progress_percentage) > 20 } %></p>
+      </div>
+    </div>
+  </div>
+
+  <% end %>
+
   <!-- Filters -->
-  <div class="px-8 py-4 bg-white border-b border-gray-100">
-    <%= form_with url: root_path, method: :get, data: { turbo: false } do |f| %>
-      <div class="flex items-center gap-4">
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <div class="px-5 py-3 border-b border-gray-100 flex items-center justify-between gap-4">
+      <%= form_with url: listing_path, method: :get, data: { turbo: false }, class: "flex items-center gap-3 flex-1" do |f| %>
+        <div class="relative flex-1 max-w-xs">
+          <svg class="w-4 h-4 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <%= f.text_field :search, placeholder: "Search students...", value: params[:search],
+                class: "w-full pl-9 pr-3 py-2 border border-gray-200 rounded-lg text-sm" %>
+        </div>
         <%= f.select :risk_level,
               [["All Risk Levels", ""], ["High Risk", "High Risk"], ["At Risk", "At Risk"], ["Watch", "Watch"], ["Healthy", "Healthy"]],
               { selected: params[:risk_level] },
@@ -17,69 +69,84 @@
               [["All Courses", ""]] + @courses.map { |c| [c.name, c.id] },
               { selected: params[:course_id] },
               class: "border border-gray-200 rounded-lg px-3 py-2 text-sm" %>
-        <%= f.submit "Filter", class: "bg-blue-600 text-white px-4 py-2 rounded-lg text-sm font-medium hover:bg-blue-700 cursor-pointer" %>
-        <% if params[:risk_level].present? || params[:course_id].present? %>
-          <%= link_to "Clear", root_path, class: "text-sm text-gray-500 hover:text-gray-700" %>
+        <%= f.submit "Apply", class: "bg-blue-600 text-white rounded-lg px-4 py-2 text-sm font-medium hover:bg-blue-700 cursor-pointer" %>
+        <% if params[:risk_level].present? || params[:course_id].present? || params[:search].present? %>
+          <%= link_to "Clear", listing_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
         <% end %>
-      </div>
-    <% end %>
-  </div>
+      <% end %>
+    </div>
 
-  <!-- Table -->
-  <div class="px-8 py-6">
-    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
-      <table class="w-full text-sm">
-        <thead class="bg-gray-50 border-b border-gray-200">
-          <tr>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Student</th>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Course</th>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Last Active</th>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Progress</th>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Risk Level</th>
-            <th class="text-left px-6 py-4 font-semibold text-gray-600">Pattern</th>
-            <th class="px-6 py-4"></th>
-          </tr>
-        </thead>
-        <tbody class="divide-y divide-gray-100">
-          <% @students.each do |student| %>
-            <tr class="hover:bg-gray-50 transition-colors">
-              <td class="px-6 py-4">
-                <div class="font-medium text-gray-900">
-                  <%= student.name %>
-                  <% if student.overdue? %>
-                    <span class="ml-2 px-1.5 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-600">Overdue</span>
-                  <% end %>
+    <!-- Table -->
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-100">
+        <tr>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Student</th>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Course</th>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Last Active</th>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Progress</th>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Risk Level</th>
+          <th class="text-left px-5 py-3 font-semibold text-gray-500 text-xs uppercase tracking-wide">Pattern</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% @students.each do |student| %>
+          <% days_inactive = student.days_inactive %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-5 py-4">
+              <div class="flex items-center gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-semibold text-sm flex-shrink-0">
+                  <%= student.name.split.map(&:first).first(2).join %>
                 </div>
-                <div class="text-gray-400 text-xs"><%= student.email %></div>
-              </td>
-              <td class="px-6 py-4 text-gray-600"><%= student.course.name %></td>
-              <td class="px-6 py-4 text-gray-600"><%= time_ago_in_words(student.last_active_at) %> ago</td>
-              <td class="px-6 py-4 w-40">
+                <div>
+                  <div class="font-medium text-gray-900">
+                    <%= student.name %>
+                    <% if student.overdue? %>
+                      <span class="ml-1 px-1.5 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-600">Overdue</span>
+                    <% end %>
+                  </div>
+                  <div class="text-gray-400 text-xs"><%= student.email %></div>
+                </div>
+              </div>
+            </td>
+            <td class="px-5 py-4 text-gray-600"><%= student.course.name %></td>
+            <td class="px-5 py-4 <%= days_inactive && days_inactive > 14 ? 'text-red-500 font-medium' : 'text-gray-600' %>">
+              <%= days_inactive ? "#{days_inactive} days ago" : "No activity yet" %>
+            </td>
+            <td class="px-5 py-4 w-48">
+              <div class="space-y-1">
                 <div class="flex items-center gap-2">
-                  <div class="flex-1 bg-gray-200 rounded-full h-2">
-                    <div class="h-2 rounded-full <%= progress_bar_color(student.progress_percentage) %>"
+                  <div class="flex-1 bg-gray-200 rounded-full h-1.5">
+                    <div class="h-1.5 rounded-full <%= progress_bar_color(student.progress_percentage) %>"
                          style="width: <%= student.progress_percentage %>%"></div>
                   </div>
-                  <span class="text-xs text-gray-500 w-8"><%= student.progress_percentage.to_i %>%</span>
+                  <span class="text-xs text-gray-500 w-7 text-right"><%= student.progress_percentage.to_i %>%</span>
                 </div>
-              </td>
-              <td class="px-6 py-4">
-                <span class="px-2 py-1 rounded-full text-xs font-semibold <%= risk_badge_class(student.risk_level) %>">
-                  <%= student.risk_level %>
-                </span>
-              </td>
-              <td class="px-6 py-4">
-                <span class="px-2 py-0.5 rounded text-xs font-medium bg-purple-50 text-purple-700">
-                  <%= student.behaviour_pattern %>
-                </span>
-              </td>
-              <td class="px-6 py-4">
-                <%= link_to "View Details", student_path(student), class: "text-blue-600 hover:text-blue-800 font-medium text-sm" %>
-              </td>
-            </tr>
-          <% end %>
-        </tbody>
-      </table>
-    </div>
+                <p class="text-xs text-gray-400">Expected: <%= student.expected_progress.to_i %>%</p>
+              </div>
+            </td>
+            <td class="px-5 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold <%= risk_badge_class(student.risk_level) %>">
+                <%= student.risk_level %>
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="px-2 py-0.5 rounded text-xs font-medium bg-purple-50 text-purple-700">
+                <%= student.behaviour_pattern %>
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <%= link_to "View Details →", student_path(student),
+                    class: "text-blue-600 hover:text-blue-800 font-medium text-sm whitespace-nowrap" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @students.empty? %>
+      <div class="px-5 py-10 text-center">
+        <p class="text-sm text-gray-400">No students match the current filters.</p>
+      </div>
+    <% end %>
   </div>
 </div>

@@ -1,0 +1,116 @@
+<div class="p-8">
+
+  <div class="mb-6">
+    <h1 class="text-2xl font-bold text-gray-900">Interventions Log</h1>
+    <p class="text-sm text-gray-500 mt-1">Track outreach and success rates of all past interventions.</p>
+  </div>
+
+  <!-- Stats -->
+  <div class="grid grid-cols-4 gap-4 mb-6">
+    <% total = @interventions.count %>
+    <% improved = @interventions.count(&:improved?) %>
+    <% responded = @interventions.count(&:responded?) %>
+    <% pending = @interventions.count(&:pending?) %>
+    <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500">Total Actions</p>
+      <p class="text-2xl font-bold text-gray-900"><%= total %></p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500">Improved</p>
+      <p class="text-2xl font-bold text-green-600"><%= improved %></p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500">Responded</p>
+      <p class="text-2xl font-bold text-blue-600"><%= responded %></p>
+    </div>
+    <div class="bg-white rounded-xl border border-gray-200 px-4 py-3">
+      <p class="text-xs text-gray-500">Pending</p>
+      <p class="text-2xl font-bold text-yellow-600"><%= pending %></p>
+    </div>
+  </div>
+
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden mb-6">
+    <div class="px-5 py-4 border-b border-gray-100">
+      <h2 class="font-semibold text-gray-900">Intervention Effectiveness</h2>
+      <p class="text-sm text-gray-500 mt-1">Simple outcome tracking by action type based on logged interventions.</p>
+    </div>
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-100">
+        <tr>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Action Type</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Total</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Responded</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Improved</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">No Change</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Pending</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Response Rate</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Improvement Rate</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% @effectiveness_by_action_type.each do |row| %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-5 py-4 font-medium text-gray-800"><%= row[:action_type].humanize %></td>
+            <td class="px-5 py-4 text-gray-600"><%= row[:total] %></td>
+            <td class="px-5 py-4 text-blue-600"><%= row[:responded] %></td>
+            <td class="px-5 py-4 text-green-600"><%= row[:improved] %></td>
+            <td class="px-5 py-4 text-gray-500"><%= row[:no_change] %></td>
+            <td class="px-5 py-4 text-yellow-600"><%= row[:pending] %></td>
+            <td class="px-5 py-4">
+              <span class="px-2 py-1 rounded-full text-xs font-semibold bg-blue-50 text-blue-700"><%= row[:response_rate] %>%</span>
+            </td>
+            <td class="px-5 py-4">
+              <span class="px-2 py-1 rounded-full text-xs font-semibold bg-green-50 text-green-700"><%= row[:improvement_rate] %>%</span>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- Table -->
+  <div class="bg-white rounded-xl border border-gray-200 overflow-hidden">
+    <table class="w-full text-sm">
+      <thead class="bg-gray-50 border-b border-gray-100">
+        <tr>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Date</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Student</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Action Taken</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Notes</th>
+          <th class="text-left px-5 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide">Outcome</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-gray-50">
+        <% @interventions.each do |intervention| %>
+          <tr class="hover:bg-gray-50 transition-colors">
+            <td class="px-5 py-4 text-gray-500 whitespace-nowrap">
+              <%= intervention.created_at.strftime("%b %d, %Y") %>
+            </td>
+            <td class="px-5 py-4">
+              <div class="font-medium text-gray-900"><%= intervention.student.name %></div>
+              <div class="text-xs text-gray-400"><%= intervention.student.course.name %></div>
+            </td>
+            <td class="px-5 py-4 text-gray-700"><%= intervention.action_type.humanize %></td>
+            <td class="px-5 py-4 text-gray-500 max-w-xs truncate"><%= intervention.notes %></td>
+            <td class="px-5 py-4">
+              <span class="px-2.5 py-1 rounded-full text-xs font-semibold
+                <%= intervention.improved? || intervention.responded? ? 'bg-green-100 text-green-700' :
+                    intervention.pending? ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-500' %>">
+                <%= intervention.outcome.humanize %>
+              </span>
+            </td>
+            <td class="px-5 py-4">
+              <%= link_to "→", student_path(intervention.student), class: "text-gray-400 hover:text-blue-600" %>
+            </td>
+          </tr>
+        <% end %>
+      </tbody>
+    </table>
+    <% if @interventions.empty? %>
+      <div class="text-center py-12">
+        <p class="text-gray-400 text-sm">No interventions logged yet.</p>
+      </div>
+    <% end %>
+  </div>
+</div>

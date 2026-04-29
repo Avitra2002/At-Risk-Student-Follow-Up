@@ -1,41 +1,53 @@
-<div class="min-h-screen bg-gray-50">
+<div class="p-8">
 
   <!-- Header -->
-  <div class="bg-white border-b border-gray-200 px-8 py-6 flex items-center justify-between">
-    <div>
-      <%= link_to "← Back to Dashboard", root_path, class: "text-sm text-blue-600 hover:text-blue-800" %>
-      <h1 class="text-2xl font-bold text-gray-900 mt-1">
-        <%= @student.name %>
-        <% if @student.overdue? %>
-          <span class="ml-2 px-1.5 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-600">Overdue</span>
-        <% end %>
-      </h1>
-      <p class="text-sm text-gray-500"><%= @student.course.name %> · Enrolled <%= @student.enrolled_at.strftime("%b %d, %Y") %></p>
+  <div class="mb-6">
+    <%= link_to "← Back to Dashboard", root_path, class: "text-sm text-gray-400 hover:text-gray-600" %>
+    <div class="mt-3 flex items-start justify-between">
+      <div class="flex items-center gap-4">
+        <div class="w-12 h-12 rounded-full bg-blue-100 text-blue-700 flex items-center justify-center font-bold text-lg flex-shrink-0">
+          <%= @student.name.split.map(&:first).first(2).join %>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-2xl font-bold text-gray-900"><%= @student.name %></h1>
+            <% if @student.overdue? %>
+              <span class="px-2 py-0.5 rounded text-xs font-semibold bg-red-100 text-red-600">Overdue</span>
+            <% end %>
+            <span class="px-2.5 py-1 rounded-full text-xs font-semibold <%= risk_badge_class(@student.risk_level) %>">
+              <%= @student.risk_level %>
+            </span>
+          </div>
+          <p class="text-sm text-gray-500 mt-0.5">
+            <%= @student.course.name %> · Enrolled <%= @student.enrolled_at.strftime("%b %d, %Y") %> ·
+            Last active
+            <% if @student.last_active_at.present? %>
+              <span class="<%= @student.days_inactive && @student.days_inactive > 14 ? 'text-red-500 font-medium' : 'text-gray-500' %>">
+                <%= time_ago_in_words(@student.last_active_at) %> ago
+              </span>
+            <% else %>
+              <span class="text-gray-500">no activity yet</span>
+            <% end %>
+          </p>
+        </div>
+      </div>
+      <span class="px-2.5 py-1 rounded-full text-xs font-medium bg-purple-50 text-purple-700"><%= @student.behaviour_pattern %></span>
     </div>
-    <span class="px-3 py-1 rounded-full text-sm font-semibold <%= risk_badge_class(@student.risk_level) %>">
-      <%= @student.risk_level %>
-    </span>
   </div>
 
-  <div class="px-8 py-6 grid grid-cols-3 gap-6">
+  <div class="grid grid-cols-3 gap-6">
 
     <!-- Left column -->
-    <div class="col-span-2 space-y-6">
+    <div class="col-span-2 space-y-5">
 
-      <!-- Risk Reasons -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
-        <div class="flex items-start justify-between mb-4">
-          <h2 class="font-semibold text-gray-900">Why This Student Was Flagged</h2>
-          <div class="flex items-center gap-2">
-            <span class="text-xs text-gray-500">Pattern:</span>
-            <span class="px-2 py-0.5 rounded text-xs font-medium bg-purple-50 text-purple-700"><%= @student.behaviour_pattern %></span>
-          </div>
-        </div>
+      <!-- Risk Reasons + Engagement -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-900 mb-3">Why This Student Was Flagged</h2>
         <% if @student.risk_reasons.any? %>
           <ul class="space-y-2">
             <% @student.risk_reasons.each do |reason| %>
               <li class="flex items-center gap-2 text-sm text-gray-700">
-                <span class="w-2 h-2 rounded-full bg-red-400 flex-shrink-0"></span>
+                <span class="w-1.5 h-1.5 rounded-full bg-red-400 flex-shrink-0"></span>
                 <%= reason %>
               </li>
             <% end %>
@@ -43,69 +55,68 @@
         <% else %>
           <p class="text-sm text-gray-400">No risk flags detected.</p>
         <% end %>
-
         <% change = @student.engagement_change %>
         <% if change %>
-          <div class="mt-4 pt-4 border-t border-gray-100">
-            <p class="text-xs text-gray-500">
-              Engagement this week vs last week:
-              <% if change < 0 %>
-                <span class="font-semibold text-red-600"><%= change %>% drop</span>
-              <% elsif change > 0 %>
-                <span class="font-semibold text-green-600">+<%= change %>% increase</span>
-              <% else %>
-                <span class="font-semibold text-gray-500">No change</span>
-              <% end %>
-            </p>
+          <div class="mt-3 pt-3 border-t border-gray-100 flex items-center gap-2">
+            <span class="text-xs text-gray-500">Engagement vs last week:</span>
+            <% if change < 0 %>
+              <span class="text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full"><%= change %>% drop</span>
+            <% elsif change > 0 %>
+              <span class="text-xs font-semibold text-green-600 bg-green-50 px-2 py-0.5 rounded-full">+<%= change %>% increase</span>
+            <% else %>
+              <span class="text-xs font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">No change</span>
+            <% end %>
           </div>
         <% end %>
       </div>
 
       <!-- Progress -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
         <h2 class="font-semibold text-gray-900 mb-4">Progress</h2>
         <div class="space-y-3">
           <div>
-            <div class="flex justify-between text-sm text-gray-600 mb-1">
-              <span>Actual Progress</span>
-              <span><%= @student.progress_percentage.to_i %>%</span>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-gray-600">Actual Progress</span>
+              <span class="font-semibold text-gray-900"><%= @student.progress_percentage.to_i %>%</span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-3">
-              <div class="h-3 rounded-full <%= progress_bar_color(@student.progress_percentage) %>"
+            <div class="w-full bg-gray-100 rounded-full h-2.5">
+              <div class="h-2.5 rounded-full <%= progress_bar_color(@student.progress_percentage) %> transition-all"
                    style="width: <%= @student.progress_percentage %>%"></div>
             </div>
           </div>
           <div>
-            <div class="flex justify-between text-sm text-gray-400 mb-1">
-              <span>Expected Progress</span>
-              <span><%= @student.expected_progress.to_i %>%</span>
+            <div class="flex justify-between text-sm mb-1">
+              <span class="text-gray-400">Expected Progress</span>
+              <span class="text-gray-400"><%= @student.expected_progress.to_i %>%</span>
             </div>
-            <div class="w-full bg-gray-200 rounded-full h-3">
-              <div class="h-3 rounded-full bg-gray-400"
+            <div class="w-full bg-gray-100 rounded-full h-2.5">
+              <div class="h-2.5 rounded-full bg-gray-300"
                    style="width: <%= @student.expected_progress %>%"></div>
             </div>
           </div>
         </div>
-        <p class="text-xs text-gray-400 mt-3">Last active <%= time_ago_in_words(@student.last_active_at) %> ago</p>
+        <% gap = (@student.expected_progress - @student.progress_percentage).round %>
+        <% if gap > 0 %>
+          <p class="text-xs text-red-500 font-medium mt-3"><%= gap %>% behind expected progress</p>
+        <% end %>
       </div>
 
-      <!-- Activity Timeline -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
+      <!-- Activity Chart -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
         <h2 class="font-semibold text-gray-900 mb-4">Activity Over Time</h2>
-        <canvas id="activityChart" height="100"></canvas>
+        <canvas id="activityChart" height="90"></canvas>
         <script>
-          const ctx = document.getElementById('activityChart');
-          new Chart(ctx, {
+          new Chart(document.getElementById('activityChart'), {
             type: 'line',
             data: {
               labels: <%= raw @weekly_activity.map { |w| w[:label] }.to_json %>,
               datasets: [{
-                label: 'Activities per week',
                 data: <%= raw @weekly_activity.map { |w| w[:count] }.to_json %>,
                 borderColor: '#3b82f6',
-                backgroundColor: 'rgba(59,130,246,0.08)',
+                backgroundColor: 'rgba(59,130,246,0.06)',
                 borderWidth: 2,
                 pointRadius: 3,
+                pointBackgroundColor: '#3b82f6',
                 tension: 0.4,
                 fill: true
               }]
@@ -113,139 +124,187 @@
             options: {
               plugins: { legend: { display: false } },
               scales: {
-                y: { beginAtZero: true, ticks: { stepSize: 1 } },
-                x: { ticks: { maxTicksLimit: 8 } }
+                y: { beginAtZero: true, ticks: { stepSize: 1, color: '#9ca3af' }, grid: { color: '#f3f4f6' } },
+                x: { ticks: { maxTicksLimit: 8, color: '#9ca3af' }, grid: { display: false } }
               }
             }
           });
         </script>
 
-        <h3 class="font-medium text-gray-700 mt-6 mb-3 text-sm">Recent Events</h3>
+        <h3 class="font-medium text-gray-700 mt-5 mb-3 text-sm">Recent Events</h3>
         <% if @activity_logs.any? %>
           <ul class="space-y-2">
             <% @activity_logs.each do |log| %>
               <li class="flex items-center gap-3 text-sm">
-                <span class="text-gray-400 w-32 flex-shrink-0"><%= log.created_at.strftime("%b %d, %H:%M") %></span>
+                <span class="text-gray-400 w-28 flex-shrink-0 text-xs"><%= log.created_at.strftime("%b %d, %H:%M") %></span>
                 <span class="px-2 py-0.5 rounded text-xs font-medium bg-blue-50 text-blue-700"><%= log.activity_type.humanize %></span>
               </li>
             <% end %>
           </ul>
         <% else %>
-          <p class="text-sm text-gray-400">No recent activity.</p>
+          <p class="text-sm text-gray-400">No recent activity recorded.</p>
         <% end %>
       </div>
 
     </div>
 
     <!-- Right column -->
-    <div class="space-y-6">
+    <div class="space-y-5">
 
-      <!-- AI Insight -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <h2 class="font-semibold text-gray-900 mb-4">Recommended Intervention</h2>
+        <div class="space-y-3">
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Risk Type</p>
+            <p class="text-sm text-gray-700"><%= @student.risk_type.to_s.humanize %></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Action Type</p>
+            <p class="text-sm font-medium text-blue-700"><%= @student.recommended_intervention_label %></p>
+          </div>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Snapshot Status</p>
+            <% if @student.risk_evaluated_at.present? %>
+              <p class="text-xs text-gray-600">Last refreshed <%= time_ago_in_words(@student.risk_evaluated_at) %> ago</p>
+            <% else %>
+              <p class="text-xs text-amber-600">Awaiting background refresh; showing live calculation.</p>
+            <% end %>
+          </div>
+          <p class="text-xs text-gray-500 leading-relaxed">
+            The app maps current flags to a recommended action first. AI then explains the recommendation and drafts the outreach for admin review.
+          </p>
+        </div>
+      </div>
+
+      <!-- AI Analysis -->
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
         <div class="flex items-center justify-between mb-4">
-          <h2 class="font-semibold text-gray-900">AI Insight</h2>
-          <form action="<%= generate_insight_student_path(@student) %>" method="post" data-turbo="false" onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='⏳ Generating...';">
+          <h2 class="font-semibold text-gray-900">AI Analysis</h2>
+          <form action="<%= generate_insight_student_path(@student) %>" method="post" data-turbo="false"
+                onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='⏳ Generating...';">
             <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
             <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 font-medium bg-transparent border-0 cursor-pointer p-0">
-              Generate
+              Generate Analysis
             </button>
           </form>
         </div>
 
         <% if @ai_insight %>
-          <div class="space-y-4 text-sm">
+          <% if @ai_insight.stale? %>
+            <div class="mb-3 px-3 py-2 bg-amber-50 border border-amber-200 rounded-lg">
+              <p class="text-xs text-amber-600 font-medium">⚠ Insight is stale — regenerate for latest analysis.</p>
+            </div>
+          <% end %>
+          <div class="mb-4 rounded-lg bg-gray-50 border border-gray-100 px-3 py-2">
+            <p class="text-xs text-gray-500">
+              Review the summary and reasoning first. If the recommendation looks right, generate a student-facing message as a separate step.
+            </p>
+          </div>
+          <div class="space-y-4 text-sm max-h-96 overflow-y-auto pr-1">
             <div>
-              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Summary</p>
-              <p class="text-gray-700"><%= @ai_insight.internal_summary %></p>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Summary</p>
+              <p class="text-gray-700 leading-relaxed"><%= @ai_insight.internal_summary %></p>
             </div>
             <div>
-              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Risk Reasoning</p>
-              <p class="text-gray-700"><%= @ai_insight.risk_reasoning %></p>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Risk Reasoning</p>
+              <p class="text-gray-700 leading-relaxed"><%= @ai_insight.risk_reasoning %></p>
             </div>
             <div>
-              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Recommended Action</p>
-              <p class="text-gray-700"><%= @ai_insight.recommended_action %></p>
+              <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">Recommended Action</p>
+              <p class="text-gray-700 leading-relaxed"><%= @ai_insight.recommended_action %></p>
             </div>
             <% if @ai_insight.recovery_plan.present? %>
-              <div class="bg-blue-50 rounded-lg p-3">
+              <div class="bg-blue-50 border border-blue-100 rounded-lg p-3">
                 <p class="text-xs font-semibold text-blue-700 uppercase tracking-wide mb-2">Recovery Plan</p>
                 <% @ai_insight.recovery_plan.split("|").each do |week| %>
-                  <p class="text-sm text-blue-800 mb-1"><%= week.strip %></p>
+                  <p class="text-xs text-blue-800 mb-1 leading-relaxed"><%= week.strip %></p>
                 <% end %>
               </div>
             <% end %>
-            <div>
-              <p class="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1">Suggested Message <span class="normal-case text-gray-400 font-normal">(editable before sending)</span></p>
-              <%= form_with url: log_intervention_student_path(@student), method: :post do |f| %>
-                <%= f.hidden_field :action_type, value: "message_sent" %>
-                <%= f.text_area :notes, value: @ai_insight.suggested_message, rows: 4,
-                      class: "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 italic resize-none mt-1" %>
-                <%= f.submit "Send & Log", class: "mt-2 w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 cursor-pointer" %>
-              <% end %>
-            </div>
-            <% if @ai_insight.stale? %>
-              <p class="text-xs text-amber-500 font-medium">⚠ Insight is stale — student data has changed. Regenerate for latest analysis.</p>
-            <% else %>
-              <p class="text-xs text-gray-400">Generated <%= time_ago_in_words(@ai_insight.generated_at) %> ago</p>
-            <% end %>
+            <p class="text-xs text-gray-300">Generated <%= time_ago_in_words(@ai_insight.generated_at) %> ago</p>
           </div>
         <% else %>
-          <p class="text-sm text-gray-400">No insight generated yet. Click Generate to analyse this student.</p>
+          <div class="text-center py-6">
+            <p class="text-sm text-gray-400 mb-1">No internal analysis generated yet.</p>
+            <p class="text-xs text-gray-300">Generate analysis to review the recommendation before drafting outreach.</p>
+          </div>
         <% end %>
       </div>
 
-      <!-- Log Intervention -->
-      <div class="bg-white rounded-xl border border-gray-200 p-6">
-        <h2 class="font-semibold text-gray-900 mb-4">Log Action</h2>
-        <%= form_with url: log_intervention_student_path(@student), method: :post do |f| %>
-          <div class="space-y-3">
-            <div>
-              <%= f.label :action_type, "Action", class: "text-xs font-semibold text-gray-500 uppercase tracking-wide" %>
-              <%= f.select :action_type,
-                    [["Message Sent", "message_sent"], ["Call Scheduled", "call_scheduled"],
-                     ["Plan Shared", "plan_shared"], ["Escalated", "escalated"]],
-                    {},
-                    class: "mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm" %>
-            </div>
-            <div>
-              <%= f.label :notes, "Notes", class: "text-xs font-semibold text-gray-500 uppercase tracking-wide" %>
-              <%= f.text_area :notes, rows: 3,
-                    placeholder: "What did you do and why?",
-                    class: "mt-1 w-full border border-gray-200 rounded-lg px-3 py-2 text-sm resize-none" %>
-            </div>
-            <%= f.submit "Log Action", class: "w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 cursor-pointer" %>
+      <div class="bg-white rounded-xl border border-gray-200 p-5">
+        <div class="flex items-center justify-between mb-4">
+          <h2 class="font-semibold text-gray-900">Student Message</h2>
+          <% if @ai_insight.present? %>
+            <form action="<%= generate_message_student_path(@student) %>" method="post" data-turbo="false"
+                  onsubmit="this.querySelector('button').disabled=true; this.querySelector('button').innerHTML='⏳ Generating...';">
+              <input type="hidden" name="authenticity_token" value="<%= form_authenticity_token %>">
+              <button type="submit" class="text-xs text-blue-600 hover:text-blue-800 font-medium bg-transparent border-0 cursor-pointer p-0">
+                <%= @ai_insight.suggested_message.present? ? "Regenerate Message" : "Generate Message" %>
+              </button>
+            </form>
+          <% end %>
+        </div>
+
+        <% if @ai_insight.blank? %>
+          <div class="text-center py-6">
+            <p class="text-sm text-gray-400 mb-1">Generate internal analysis first.</p>
+            <p class="text-xs text-gray-300">The student-facing message is only drafted after the recommendation has been reviewed.</p>
+          </div>
+        <% elsif @ai_insight.suggested_message.present? %>
+          <div>
+            <p class="text-xs font-semibold text-gray-400 uppercase tracking-wide mb-1">
+              Suggested Message <span class="normal-case font-normal text-gray-300">— editable</span>
+            </p>
+            <%= form_with url: log_intervention_student_path(@student), method: :post do |f| %>
+              <%= f.hidden_field :action_type, value: "message_sent" %>
+              <%= hidden_field_tag :internal_note, "Sent AI-assisted follow-up message." %>
+              <%= f.text_area :notes, value: @ai_insight.suggested_message, rows: 5,
+                    class: "w-full border border-gray-200 rounded-lg px-3 py-2 text-sm text-gray-700 resize-y mt-1 focus:outline-none focus:ring-2 focus:ring-blue-200 max-h-48 overflow-y-auto" %>
+              <%= f.submit "Send & Log", class: "mt-2 w-full bg-blue-600 text-white rounded-lg py-2 text-sm font-medium hover:bg-blue-700 cursor-pointer transition-colors" %>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-6">
+            <p class="text-sm text-gray-400 mb-1">No student-facing message generated yet.</p>
+            <p class="text-xs text-gray-300">If the recommended intervention looks right, generate a draft message for admin review.</p>
           </div>
         <% end %>
       </div>
 
       <!-- Past Interventions -->
       <% if @interventions.any? %>
-        <div class="bg-white rounded-xl border border-gray-200 p-6">
+        <div class="bg-white rounded-xl border border-gray-200 p-5">
           <h2 class="font-semibold text-gray-900 mb-4">Past Actions</h2>
-          <ul class="space-y-3">
+          <ul class="space-y-4">
             <% @interventions.each do |i| %>
-              <li class="text-sm border-l-2 border-gray-200 pl-3">
+              <li class="border-l-2 <%= i.outcome == 'improved' || i.outcome == 'responded' ? 'border-green-400' : 'border-gray-200' %> pl-3">
                 <div class="flex items-center justify-between">
-                  <span class="font-medium text-gray-700"><%= i.action_type.humanize %></span>
-                  <span class="text-xs px-2 py-0.5 rounded-full
-                    <%= i.outcome == 'improved' || i.outcome == 'responded' ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-500' %>">
+                  <span class="text-sm font-medium text-gray-700"><%= i.action_type.humanize %></span>
+                  <span class="text-xs px-2 py-0.5 rounded-full font-medium
+                    <%= i.outcome == 'improved' || i.outcome == 'responded' ? 'bg-green-100 text-green-700' : i.outcome == 'pending' ? 'bg-yellow-100 text-yellow-700' : 'bg-gray-100 text-gray-500' %>">
                     <%= i.outcome.humanize %>
                   </span>
                 </div>
-                <p class="text-gray-500 mt-0.5"><%= i.notes %></p>
-                <p class="text-gray-400 text-xs mt-0.5"><%= time_ago_in_words(i.created_at) %> ago</p>
+                <p class="text-xs text-gray-500 mt-0.5 leading-relaxed"><%= i.notes %></p>
+                <% if i.ai_message_used.present? %>
+                  <div class="mt-2 rounded-lg bg-blue-50 border border-blue-100 p-2">
+                    <p class="text-[11px] font-semibold uppercase tracking-wide text-blue-700 mb-1">Message sent</p>
+                    <p class="text-xs text-blue-800 leading-relaxed"><%= i.ai_message_used %></p>
+                  </div>
+                <% end %>
+                <p class="text-xs text-gray-300 mt-0.5"><%= time_ago_in_words(i.created_at) %> ago</p>
                 <% if i.pending? %>
-                  <div class="flex gap-2 mt-1">
-                    <span class="text-xs text-gray-400">Mark as:</span>
+                  <div class="flex gap-3 mt-1.5">
+                    <span class="text-xs text-gray-400">Mark:</span>
                     <%= button_to "Responded", update_outcome_intervention_path(i), method: :patch,
                           params: { outcome: "responded" },
-                          class: "text-xs text-green-600 hover:text-green-800 bg-transparent border-0 cursor-pointer p-0" %>
+                          class: "text-xs text-green-600 hover:text-green-800 bg-transparent border-0 cursor-pointer p-0 font-medium" %>
                     <%= button_to "Improved", update_outcome_intervention_path(i), method: :patch,
                           params: { outcome: "improved" },
-                          class: "text-xs text-blue-600 hover:text-blue-800 bg-transparent border-0 cursor-pointer p-0" %>
+                          class: "text-xs text-blue-600 hover:text-blue-800 bg-transparent border-0 cursor-pointer p-0 font-medium" %>
                     <%= button_to "No Change", update_outcome_intervention_path(i), method: :patch,
                           params: { outcome: "no_change" },
-                          class: "text-xs text-gray-500 hover:text-gray-700 bg-transparent border-0 cursor-pointer p-0" %>
+                          class: "text-xs text-gray-400 hover:text-gray-600 bg-transparent border-0 cursor-pointer p-0 font-medium" %>
                   </div>
                 <% end %>
               </li>

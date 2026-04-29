@@ -1,32 +1,97 @@
 <!DOCTYPE html>
 <html>
   <head>
-    <title><%= content_for(:title) || "Student Follow Up" %></title>
+    <title><%= content_for(:title) || "Vertical Ops" %></title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Student Follow Up">
-    <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
-
     <%= yield :head %>
-
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <link rel="icon" href="/icon.png" type="image/png">
-    <link rel="icon" href="/icon.svg" type="image/svg+xml">
-    <link rel="apple-touch-icon" href="/icon.png">
-
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
     <%= stylesheet_link_tag :app, "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
     <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
   </head>
 
-  <body>
-    <main>
-      <%= yield %>
-    </main>
+  <body class="bg-gray-50 text-gray-900">
+    <div class="flex min-h-screen">
+
+      <!-- Sidebar -->
+      <aside class="w-52 bg-white border-r border-gray-200 flex flex-col fixed h-full">
+        <div class="px-5 py-5 border-b border-gray-100">
+          <div class="flex items-center gap-2">
+            <div class="w-7 h-7 bg-blue-600 rounded-lg flex items-center justify-center">
+              <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 10h16M4 14h8"/>
+              </svg>
+            </div>
+            <span class="font-bold text-gray-900">Vertical Ops</span>
+          </div>
+        </div>
+
+        <nav class="flex-1 px-3 py-4 space-y-1">
+          <%= link_to root_path, class: "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium #{current_page?(root_path) ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}" do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/>
+            </svg>
+            Triage Dashboard
+          <% end %>
+
+          <%= link_to students_path, class: "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium #{request.path == students_path ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}" do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0"/>
+            </svg>
+            All Students
+          <% end %>
+
+          <%= link_to interventions_path, class: "flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium #{request.path.start_with?('/interventions') ? 'bg-blue-50 text-blue-700' : 'text-gray-600 hover:bg-gray-50'}" do %>
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"/>
+            </svg>
+            Interventions
+          <% end %>
+        </nav>
+      </aside>
+
+      <!-- Main content -->
+      <main class="ml-52 flex-1">
+        <% if notice.present? %>
+          <div class="mx-8 mt-6 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-green-700">
+            <%= notice %>
+          </div>
+        <% end %>
+        <% if flash[:delivery_body].present? %>
+          <div class="fixed inset-0 z-50 flex items-center justify-center bg-gray-900/30 px-4" data-delivery-preview>
+            <div class="w-full max-w-lg rounded-2xl bg-white shadow-2xl border border-gray-200">
+              <div class="flex items-start justify-between border-b border-gray-100 px-6 py-4">
+                <div>
+                  <p class="text-sm font-semibold text-gray-900"><%= flash[:delivery_title] || "Simulated Delivery" %></p>
+                  <p class="text-xs text-gray-500 mt-1">No real email was sent. This is a demo preview.</p>
+                </div>
+                <button type="button" class="text-gray-400 hover:text-gray-600 text-xl leading-none" onclick="this.closest('[data-delivery-preview]').remove()">×</button>
+              </div>
+              <div class="px-6 py-5 space-y-3">
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1">To</p>
+                  <p class="text-sm text-gray-700"><%= flash[:delivery_recipient] %></p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1">Subject</p>
+                  <p class="text-sm text-gray-700"><%= flash[:delivery_subject] %></p>
+                </div>
+                <div>
+                  <p class="text-[11px] font-semibold uppercase tracking-wide text-gray-400 mb-1">Message</p>
+                  <div class="rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm text-gray-700 whitespace-pre-wrap"><%= flash[:delivery_body] %></div>
+                </div>
+              </div>
+              <div class="border-t border-gray-100 px-6 py-4 flex justify-end">
+                <button type="button" class="rounded-lg bg-gray-900 px-4 py-2 text-sm font-medium text-white hover:bg-gray-700" onclick="this.closest('[data-delivery-preview]').remove()">Close</button>
+              </div>
+            </div>
+          </div>
+        <% end %>
+        <%= yield %>
+      </main>
+
+    </div>
   </body>
 </html>
